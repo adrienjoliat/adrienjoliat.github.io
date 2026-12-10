@@ -26,6 +26,8 @@ export interface ResearchItem {
   previewAlt: string;
   previewWidth?: number;
   previewHeight?: number;
+  /** A paper shown directly in the project's window. */
+  paper?: { src: string; title: string };
   /** How the project appears in the interactive scene. */
   scene: {
     craft: string;
@@ -98,6 +100,11 @@ export const research: ResearchItem[] = [
       'Research on intelligent onboard screening for the Copernicus CHIME mission. Built the CHIME-MDset proxy dataset, developed hyperspectral feature-selection workflows and compact linear-SVM models, and evaluated the approach in mission-like conditions.',
     outcome: 'Published · IEEE IGARSS 2026 · Washington, D.C.',
     publishedAt: 'IEEE IGARSS 2026',
+    paper: {
+      src: '/research/chime-onboard-ai-igarss-2026.pdf',
+      title:
+        'CHIME Onboard AI for Marine-Anomaly Screening: CHIME-MDset Proxy Dataset, 14-Feature Linear SVM, and Mission-Like Validation',
+    },
     preview: '/research/chime-preview.webp',
     previewAlt: 'CHIME-like satellite image beside the onboard classification mask from the paper’s CHEES simulation',
     previewWidth: 770,
@@ -112,6 +119,12 @@ export const research: ResearchItem[] = [
       where: 'ESA ESTEC · Noordwijk, The Netherlands',
     },
     resources: [
+      {
+        label: 'Paper (PDF)',
+        href: '/research/chime-onboard-ai-igarss-2026.pdf',
+        note: 'IEEE IGARSS 2026 · 4 pages',
+        kind: 'paper',
+      },
       {
         label: 'CHIME mission',
         href: 'https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Going_hyperspectral_for_CHIME',

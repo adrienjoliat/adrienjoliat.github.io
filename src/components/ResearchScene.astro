@@ -115,6 +115,29 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
           </form>
         </header>
 
+        {item.paper && (
+          <section class="research-paper" aria-label={`Paper: ${item.paper.title}`}>
+            <div class="research-paper__bar">
+              <span class="research-paper__label">Paper · {item.publishedAt}</span>
+              <span class="research-paper__actions">
+                <a href={item.paper.src} target="_blank">Open in new tab</a>
+                <a href={item.paper.src} download>Download PDF</a>
+              </span>
+            </div>
+            {/* Loads only when the window opens; phones get the button below instead. */}
+            <iframe
+              class="research-paper__frame"
+              src={`${item.paper.src}#toolbar=0&navpanes=0&view=FitH`}
+              title={item.paper.title}
+              loading="lazy"
+            ></iframe>
+            <a class="research-paper__mobile" href={item.paper.src} target="_blank">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg>
+              <span>Read the paper (PDF)</span>
+            </a>
+          </section>
+        )}
+
         <div class="research-dialog__body">
           <div class="research-dialog__copy">
             <p class="research-dialog__description">{item.description}</p>
@@ -792,6 +815,93 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     stroke: currentColor;
     stroke-width: 1.7;
     stroke-linecap: round;
+  }
+
+  /* Embedded paper (CHIME) */
+  .research-dialog:has(.research-paper) {
+    width: min(100% - 2rem, 1120px);
+  }
+
+  .research-paper {
+    margin-top: 1.4rem;
+  }
+
+  .research-paper__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1rem;
+    margin-bottom: .7rem;
+  }
+
+  .research-paper__label {
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .research-paper__actions {
+    display: flex;
+    gap: .55rem;
+  }
+
+  .research-paper__actions a {
+    padding: .45rem .7rem;
+    border: 1px solid rgba(114, 183, 255, .22);
+    border-radius: 6px;
+    background: rgba(114, 183, 255, .05);
+    color: var(--text-soft);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .66rem;
+    transition: color .2s ease, border-color .2s ease;
+  }
+
+  .research-paper__actions a:hover {
+    color: var(--accent);
+    border-color: rgba(100, 255, 218, .4);
+  }
+
+  .research-paper__frame {
+    display: block;
+    width: 100%;
+    height: min(76vh, 1000px);
+    border: 1px solid rgba(114, 183, 255, .18);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .research-paper__mobile {
+    display: none;
+  }
+
+  /* Phones and tablets rarely render PDFs inside a page: offer a clear button instead. */
+  @media (max-width: 760px), (pointer: coarse) {
+    .research-paper__frame,
+    .research-paper__actions { display: none; }
+    .research-paper__mobile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      padding: .95rem 1rem;
+      border: 1px solid rgba(100, 255, 218, .45);
+      border-radius: 8px;
+      background: rgba(100, 255, 218, .07);
+      color: var(--accent);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: .8rem;
+    }
+    .research-paper__mobile svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+    }
   }
 
   .research-dialog__body {
