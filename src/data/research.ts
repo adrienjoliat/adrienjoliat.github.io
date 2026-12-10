@@ -5,7 +5,7 @@ export interface ResearchResource {
   href: string;
   /** Short note shown under the label, e.g. the publisher or site. */
   note: string;
-  kind: 'paper' | 'report' | 'poster' | 'mission' | 'lab';
+  kind: 'paper' | 'report' | 'poster' | 'mission' | 'lab' | 'code';
 }
 
 export interface ResearchItem {
@@ -26,8 +26,11 @@ export interface ResearchItem {
   previewAlt: string;
   previewWidth?: number;
   previewHeight?: number;
-  /** A paper shown directly in the project's window. */
-  paper?: { src: string; title: string };
+  /**
+   * A paper shown directly in the project's window. The summary and figure are hidden,
+   * unless showPreview keeps the figure (e.g. an animation) next to the links.
+   */
+  paper?: { src: string; title: string; label: string; showPreview?: boolean };
   /** How the project appears in the interactive scene. */
   scene: {
     craft: string;
@@ -102,6 +105,7 @@ export const research: ResearchItem[] = [
     publishedAt: 'IEEE IGARSS 2026',
     paper: {
       src: '/research/chime-onboard-ai-igarss-2026.pdf',
+      label: 'Paper · IEEE IGARSS 2026',
       title:
         'CHIME Onboard AI for Marine-Anomaly Screening: CHIME-MDset Proxy Dataset, 14-Feature Linear SVM, and Mission-Like Validation',
     },
@@ -178,10 +182,17 @@ export const research: ResearchItem[] = [
       'Applied deep-learning-based image and video object detection to solar observations for identifying coronal jets, combining computer vision with a scientific space-weather application.',
     outcome: 'Scientific computer vision for solar observations',
     tags: ['Computer Vision', 'Object Detection', 'Video', 'Solar Physics'],
-    preview: '/research/coronal-preview.png',
-    previewAlt: 'Preview of coronal jet identification research',
-    previewWidth: 1448,
-    previewHeight: 1086,
+    paper: {
+      src: '/research/coronal-jets-semester-project-2024.pdf',
+      label: 'Report · EPFL MLO · June 2024',
+      title: 'Coronal jets identification using Deep Learning as Image and Video Object Detection',
+      showPreview: true,
+    },
+    preview: '/research/coronal-jet-detection-690.gif',
+    previewAlt:
+      'Animated TransVOD Lite output on SDO/AIA 304 Å images: a coronal jet erupting off the solar limb is boxed and labelled "Jet, score 0.90" (validation event 690)',
+    previewWidth: 1920,
+    previewHeight: 1440,
     scene: {
       craft: 'SDO',
       kicker: 'SDO · Solar physics',
@@ -192,7 +203,19 @@ export const research: ResearchItem[] = [
     },
     resources: [
       {
-        label: 'Project report',
+        label: 'Report (PDF)',
+        href: '/research/coronal-jets-semester-project-2024.pdf',
+        note: 'EPFL MLO semester project · 9 pages',
+        kind: 'report',
+      },
+      {
+        label: 'Code',
+        href: 'https://github.com/adrienjoliat/Jet-detection-and-localisation',
+        note: 'GitHub · Faster R-CNN and TransVOD Lite',
+        kind: 'code',
+      },
+      {
+        label: 'EPFL Infoscience record',
         href: 'https://infoscience.epfl.ch/entities/publication/0930ea7d-e8f4-4dec-98a6-f8656bcc66df/studentdetails',
         note: 'EPFL Infoscience',
         kind: 'report',

@@ -18,6 +18,7 @@ const resourceIcon: Record<ResearchResource['kind'], string> = {
   poster: 'M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17M15.5 9.5h.01',
   mission: 'M12 12m-2.2 0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M3.5 15.5c2.5 3 11.5.5 15-4.5s2.5-7.5-1.5-7.5M6.5 20.5 3 17',
   lab: 'M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5',
+  code: 'M8.5 8 4.5 12l4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13',
 };
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
@@ -118,7 +119,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
         {item.paper && (
           <section class="research-paper" aria-label={`Paper: ${item.paper.title}`}>
             <div class="research-paper__bar">
-              <span class="research-paper__label">Paper · {item.publishedAt}</span>
+              <span class="research-paper__label">{item.paper.label}</span>
               <span class="research-paper__actions">
                 <a href={item.paper.src} target="_blank">Open in new tab</a>
                 <a href={item.paper.src} download>Download PDF</a>
@@ -133,12 +134,12 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             ></iframe>
             <a class="research-paper__mobile" href={item.paper.src} target="_blank">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6" /></svg>
-              <span>Read the paper (PDF)</span>
+              <span>Read the {item.paper.label.startsWith('Report') ? 'report' : 'paper'} (PDF)</span>
             </a>
           </section>
         )}
 
-        <div class:list={['research-dialog__body', item.paper && 'research-dialog__body--paper']}>
+        <div class:list={['research-dialog__body', item.paper && 'research-dialog__body--paper', item.paper?.showPreview && 'research-dialog__body--paper-figure']}>
           <div class="research-dialog__copy">
             {/* With an embedded paper, the paper speaks for itself: no summary or figure. */}
             {!item.paper && (
@@ -173,7 +174,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             </div>
           </div>
 
-          {!item.paper && (
+          {(!item.paper || item.paper.showPreview) && (
           <figure class:list={['research-dialog__figure', item.previewHeight && item.previewWidth && item.previewHeight > item.previewWidth && 'is-portrait']}>
             <a href={item.preview} target="_blank" aria-label={`Open full-size image: ${item.previewAlt}`}>
               <img
@@ -185,7 +186,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
                 decoding="async"
               />
             </a>
-            <figcaption>Click to open full size</figcaption>
+            <figcaption>{item.paper?.showPreview ? 'Model output on a validation event · click to open full size' : 'Click to open full size'}</figcaption>
           </figure>
           )}
         </div>
@@ -830,6 +831,24 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     padding-top: .4rem;
   }
 
+  /* Paper plus a figure (coronal-jet animation): links and tags left, figure right */
+  .research-dialog__body.research-dialog__body--paper-figure {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .research-dialog__body--paper-figure .research-dialog__resources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .research-dialog__body--paper-figure .research-dialog__figure {
+    margin-top: 1.2rem;
+  }
+
+  .research-dialog__body--paper-figure .research-dialog__figure a {
+    background: #fff;
+  }
+
   .research-dialog__body--paper .research-dialog__heading {
     margin-top: 1.2rem;
   }
@@ -1070,7 +1089,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   }
 
   @media (max-width: 760px) {
-    .research-dialog__body { grid-template-columns: 1fr; }
+    .research-dialog__body,
+    .research-dialog__body.research-dialog__body--paper-figure { grid-template-columns: 1fr; }
     .research-dialog__figure { order: -1; }
     .research-dialog__figure.is-portrait img { max-height: 380px; }
   }
