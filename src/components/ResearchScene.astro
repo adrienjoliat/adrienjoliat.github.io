@@ -1,0 +1,935 @@
+---
+import { formatPeriod, research, researchByDate, type ProjectId, type ResearchResource } from '../data/research';
+
+/** Left-to-right order in the scene: from the ground up to the Sun. */
+const sceneOrder: ProjectId[] = ['hyperbolic', 'thesis', 'chime', 'coronal'];
+const items = sceneOrder.map((id) => research.find((item) => item.id === id)!);
+
+const placement: Record<ProjectId, 'top' | 'right'> = {
+  hyperbolic: 'right',
+  thesis: 'top',
+  chime: 'top',
+  coronal: 'top',
+};
+
+const resourceIcon: Record<ResearchResource['kind'], string> = {
+  paper: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  report: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+  poster: 'M4 5h16v14H4zM4 15l4.5-4.5 3.5 3.5 2.5-2.5L20 17M15.5 9.5h.01',
+  mission: 'M12 12m-2.2 0a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0M3.5 15.5c2.5 3 11.5.5 15-4.5s2.5-7.5-1.5-7.5M6.5 20.5 3 17',
+  lab: 'M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5',
+};
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+---
+
+<div class="research-explorer" data-research-explorer>
+  <div class="research-summary">
+    <p class="research-summary__eyebrow">Timeline · most recent first</p>
+    <ul class="research-summary__list" aria-label="Research projects, most recent first">
+      {researchByDate.map((item) => (
+        <li class:list={[item.publishedAt && 'is-published']}>
+          <i class="research-summary__bullet" aria-hidden="true"></i>
+          <div>
+            <a
+              class="research-summary__title"
+              href={`#research-dialog-${item.id}`}
+              data-open-project={item.id}
+              aria-haspopup="dialog"
+            >
+              {item.scene.label}
+              <span class="research-summary__craft">{item.scene.craft}</span>
+            </a>
+            {item.publishedAt && (
+              <p class="research-summary__badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.8 14.3 5l3.1-.4.6 3.1 2.7 1.6-1.3 2.8 1.3 2.8-2.7 1.6-.6 3.1-3.1-.4L12 21.2 9.7 19l-3.1.4-.6-3.1-2.7-1.6 1.3-2.8-1.3-2.8L6 7.7l.6-3.1 3.1.4Z" />
+                  <path d="m8.6 12.2 2.3 2.3 4.6-4.8" />
+                </svg>
+                <span>Published</span>
+                <strong>{item.publishedAt}</strong>
+              </p>
+            )}
+            <p class="research-summary__text">{item.scene.summary}</p>
+            <p class="research-summary__meta">
+              <span class="research-summary__when">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4" /></svg>
+                <time datetime={`${item.period.start}/${item.period.end}`}>{formatPeriod(item.period)}</time>
+              </span>
+              <span class="research-summary__where">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+                {item.scene.where}
+              </span>
+            </p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="research-summary__hint">Select a spacecraft or a project title to open its resources.</p>
+  </div>
+
+  <div class="research-scene" data-research-scene>
+    <canvas class="research-scene__canvas" aria-hidden="true"></canvas>
+
+    <div class="research-scene__labels" aria-hidden="true">
+      {items.map((item) => (
+        <button
+          class="scene-label"
+          type="button"
+          tabindex="-1"
+          data-project={item.id}
+          data-placement={placement[item.id]}
+        >
+          <span class="scene-label__line"></span>
+          <span class="scene-label__dot"></span>
+          <span class="scene-label__card">
+            <span class="scene-label__kicker">{item.scene.kicker}</span>
+            <span class="scene-label__craft">{item.scene.craft}</span>
+            <span class="scene-label__title">{item.scene.label}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="research-scene__loading" aria-hidden="true"><span></span></div>
+    <p class="research-scene__credit">
+      Imagery: NASA Earth Observatory (Blue Marble, Black Marble) · NASA/SDO and the AIA science team
+    </p>
+  </div>
+
+
+  {items.map((item) => (
+    <dialog class="research-dialog" id={`research-dialog-${item.id}`} aria-labelledby={`research-dialog-title-${item.id}`}>
+      <div class="research-dialog__panel">
+        <header class="research-dialog__header">
+          <div>
+            <p class="research-dialog__type"><span>{item.index}</span> {item.type} · {formatPeriod(item.period)}</p>
+            <p class="research-dialog__subtitle">{item.subtitle}</p>
+            <h3 id={`research-dialog-title-${item.id}`}>{item.title}</h3>
+          </div>
+          <form method="dialog">
+            <button class="research-dialog__close" type="submit" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </form>
+        </header>
+
+        <div class="research-dialog__body">
+          <div class="research-dialog__copy">
+            <p class="research-dialog__description">{item.description}</p>
+            <div class="research-dialog__outcome"><i aria-hidden="true"></i><span>{item.outcome}</span></div>
+
+            <h4 class="research-dialog__heading">Resources</h4>
+            <ul class="research-dialog__resources">
+              {item.resources.map((resource) => (
+                <li>
+                  <a
+                    href={resource.href}
+                    target="_blank"
+                    rel={isExternal(resource.href) ? 'noopener noreferrer' : undefined}
+                  >
+                    <svg class="resource-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={resourceIcon[resource.kind]} /></svg>
+                    <span class="resource-text">
+                      <strong>{resource.label}</strong>
+                      <span>{resource.note}</span>
+                    </span>
+                    <svg class="resource-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 14 19 5M19 14v5H5V5h5" /></svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div class="research-dialog__tags">
+              {item.tags.map((tag) => <span>{tag}</span>)}
+            </div>
+          </div>
+
+          <figure class:list={['research-dialog__figure', item.previewHeight && item.previewWidth && item.previewHeight > item.previewWidth && 'is-portrait']}>
+            <a href={item.preview} target="_blank" aria-label={`Open full-size image: ${item.previewAlt}`}>
+              <img
+                src={item.preview}
+                alt={item.previewAlt}
+                width={item.previewWidth}
+                height={item.previewHeight}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+            <figcaption>Click to open full size</figcaption>
+          </figure>
+        </div>
+      </div>
+    </dialog>
+  ))}
+</div>
+
+<script>
+  import type { ProjectId } from '../data/research';
+
+  const root = document.querySelector<HTMLElement>('[data-research-explorer]');
+  const sceneElement = root?.querySelector<HTMLElement>('[data-research-scene]');
+  const canvas = sceneElement?.querySelector<HTMLCanvasElement>('canvas');
+
+  function openProject(id: ProjectId) {
+    const dialog = document.getElementById(`research-dialog-${id}`) as HTMLDialogElement | null;
+    if (!dialog || dialog.open) return;
+    dialog.showModal();
+  }
+
+  if (root) {
+    // Project buttons: open the window instead of jumping to the card below.
+    root.querySelectorAll<HTMLAnchorElement>('[data-open-project]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        openProject(link.dataset.openProject as ProjectId);
+      });
+    });
+
+    // Click on the backdrop closes a window.
+    root.querySelectorAll<HTMLDialogElement>('.research-dialog').forEach((dialog) => {
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+  }
+
+  function webglAvailable() {
+    try {
+      const probe = document.createElement('canvas');
+      return !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
+  if (root && sceneElement && canvas) {
+    if (!webglAvailable()) {
+      sceneElement.classList.add('is-unavailable');
+    } else {
+      sceneElement.classList.add('is-loading');
+      const labels = new Map<ProjectId, HTMLElement>();
+      sceneElement.querySelectorAll<HTMLElement>('.scene-label').forEach((label) => {
+        const id = label.dataset.project as ProjectId;
+        labels.set(id, label);
+        label.addEventListener('click', () => openProject(id));
+      });
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const boot = async () => {
+        try {
+          const { createResearchScene } = await import('../scripts/research-scene/scene');
+          const scene = await createResearchScene({
+            container: sceneElement,
+            canvas,
+            labels,
+            onSelect: openProject,
+            reducedMotion,
+            textures: {
+              earthDay: '/research/scene/earth-day.jpg',
+              earthNight: '/research/scene/earth-night.jpg',
+              sun: '/research/scene/sun-aia304.jpg',
+            },
+          });
+          sceneElement.classList.remove('is-loading');
+          sceneElement.classList.add('is-ready');
+
+          // Only animate while the scene is on screen and the tab is visible.
+          let onScreen = false;
+          const sync = () => (onScreen && !document.hidden ? scene.start() : scene.stop());
+          new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            sync();
+          }).observe(sceneElement);
+          document.addEventListener('visibilitychange', sync);
+        } catch (error) {
+          console.error('Research scene failed to load', error);
+          sceneElement.classList.remove('is-loading');
+          sceneElement.classList.add('is-unavailable');
+        }
+      };
+
+      // Load three.js and the textures only when the scene gets close to the viewport.
+      const lazy = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            lazy.disconnect();
+            boot();
+          }
+        },
+        { rootMargin: '600px 0px' },
+      );
+      lazy.observe(sceneElement);
+    }
+  }
+</script>
+
+<style>
+  .research-explorer {
+    margin-top: 2.2rem;
+  }
+
+  /* --- summary ----------------------------------------------------------- */
+  .research-summary__eyebrow {
+    margin: 0 0 1.1rem;
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .research-summary__list {
+    --gap: 1.35rem;
+    display: grid;
+    gap: var(--gap);
+    max-width: 820px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .research-summary__list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr);
+    gap: .95rem;
+    align-items: start;
+  }
+
+  /* Timeline rail linking each marker to the next (older) one */
+  .research-summary__list li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 4.5px;
+    top: 1.1rem;
+    height: calc(100% + var(--gap) - .55rem);
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(100, 255, 218, .4), rgba(100, 255, 218, .08));
+  }
+
+  .research-summary__bullet {
+    width: 6px;
+    height: 6px;
+    margin: .5rem 0 0 2px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(100, 255, 218, .55);
+  }
+
+  .research-summary__title {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .2rem .6rem;
+    color: #e3ebf6;
+    font-size: .98rem;
+    font-weight: 640;
+    line-height: 1.35;
+    transition: color .2s ease;
+  }
+
+  .research-summary__title:hover {
+    color: var(--accent);
+  }
+
+  .research-summary__craft {
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .6rem;
+    font-weight: 400;
+    letter-spacing: .04em;
+  }
+
+  .research-summary__badge {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: .45rem;
+    margin: .5rem 0 .15rem;
+    padding: .3rem .6rem .3rem .4rem;
+    border: 1px solid rgba(100, 255, 218, .45);
+    border-radius: 999px;
+    background: rgba(100, 255, 218, .08);
+    box-shadow: 0 0 18px rgba(100, 255, 218, .08);
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .62rem;
+    letter-spacing: .03em;
+  }
+
+  .research-summary__badge svg {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+    fill: rgba(100, 255, 218, .14);
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .research-summary__badge span {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .research-summary__badge strong {
+    padding-left: .45rem;
+    border-left: 1px solid rgba(100, 255, 218, .3);
+    color: #dffcf4;
+    font-weight: 600;
+  }
+
+  /* Published work: a ringed marker instead of a plain dot */
+  .research-summary__list li.is-published .research-summary__bullet {
+    width: 10px;
+    height: 10px;
+    margin: .38rem 0 0;
+    border: 2px solid var(--accent);
+    background: rgba(5, 13, 23, .9);
+    box-shadow: 0 0 0 3px rgba(100, 255, 218, .12), 0 0 12px rgba(100, 255, 218, .5);
+  }
+
+  .research-summary__text {
+    margin: .35rem 0 0;
+    color: var(--text-soft);
+    font-size: .86rem;
+    line-height: 1.6;
+  }
+
+  .research-summary__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1.1rem;
+    margin: .45rem 0 0;
+    color: var(--text-dim);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .64rem;
+  }
+
+  .research-summary__when,
+  .research-summary__where {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .research-summary__when {
+    color: #c9d6e6;
+  }
+
+  .research-summary__when svg,
+  .research-summary__where svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.6;
+  }
+
+  .research-summary__hint {
+    margin: 1.5rem 0 0;
+    color: var(--text-dim);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .64rem;
+  }
+
+  /* --- scene ----------------------------------------------------------- */
+  .research-scene {
+    position: relative;
+    width: 100vw;
+    height: clamp(460px, 42vw, 700px);
+    margin: 1rem 0 0 calc(50% - 50vw);
+    overflow: hidden;
+  }
+
+  .research-scene:not(.is-loading, .is-ready) {
+    display: none;
+  }
+
+  .research-scene__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  }
+
+  .research-scene.is-ready .research-scene__canvas {
+    opacity: 1;
+  }
+
+  .research-scene__loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    transition: opacity .6s ease;
+  }
+
+  .research-scene__loading span {
+    width: 120px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    background-size: 200% 100%;
+    animation: scene-loading 1.4s linear infinite;
+    opacity: .6;
+  }
+
+  .research-scene.is-ready .research-scene__loading {
+    opacity: 0;
+  }
+
+  @keyframes scene-loading {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+  }
+
+  .research-scene__credit {
+    position: absolute;
+    left: clamp(1rem, 3vw, 2.5rem);
+    right: clamp(1rem, 3vw, 2.5rem);
+    bottom: .6rem;
+    text-align: right;
+    margin: 0;
+    color: rgba(155, 172, 196, .55);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .52rem;
+    pointer-events: none;
+  }
+
+  /* --- labels that follow the spacecraft -------------------------------- */
+  .research-scene__labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .scene-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    opacity: 0;
+    transition: opacity .8s ease .3s;
+    will-change: transform;
+  }
+
+  .research-scene.is-ready .scene-label {
+    opacity: 1;
+  }
+
+  .scene-label__dot {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid rgba(100, 255, 218, .8);
+    border-radius: 50%;
+    background: rgba(5, 13, 23, .6);
+    pointer-events: none;
+  }
+
+  .scene-label__dot::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(100, 255, 218, .8);
+  }
+
+  .scene-label__line {
+    position: absolute;
+    background: linear-gradient(to top, rgba(100, 255, 218, .7), rgba(100, 255, 218, .15));
+    pointer-events: none;
+  }
+
+  .scene-label__card {
+    position: absolute;
+    display: grid;
+    gap: .28rem;
+    width: max-content;
+    max-width: 15.5rem;
+    padding: .62rem .8rem .68rem;
+    border: 1px solid rgba(114, 183, 255, .18);
+    border-radius: 7px;
+    background: rgba(6, 14, 26, .72);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, .35);
+    text-align: left;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+  }
+
+  .scene-label__kicker,
+  .scene-label__craft {
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .6rem;
+    letter-spacing: .04em;
+  }
+
+  .scene-label__craft {
+    display: none;
+  }
+
+  .scene-label__title {
+    color: #e3ebf6;
+    font-size: .82rem;
+    font-weight: 620;
+    line-height: 1.3;
+  }
+
+  .scene-label.is-active .scene-label__card,
+  .scene-label__card:hover {
+    border-color: rgba(100, 255, 218, .55);
+    background: rgba(8, 24, 38, .86);
+  }
+
+  /* Card above the anchor */
+  .scene-label[data-placement="top"] .scene-label__line {
+    left: -.5px;
+    bottom: 5px;
+    width: 1px;
+    height: 26px;
+  }
+
+  .scene-label[data-placement="top"] .scene-label__card {
+    left: 0;
+    bottom: 31px;
+    transform: translateX(-50%);
+  }
+
+  .scene-label[data-placement="top"].is-active .scene-label__card {
+    transform: translateX(-50%) translateY(-3px);
+  }
+
+  /* Card to the right of the anchor */
+  .scene-label[data-placement="right"] .scene-label__line {
+    left: 5px;
+    top: -.5px;
+    width: 30px;
+    height: 1px;
+    background: linear-gradient(to right, rgba(100, 255, 218, .7), rgba(100, 255, 218, .15));
+  }
+
+  .scene-label[data-placement="right"] .scene-label__card {
+    left: 35px;
+    top: 0;
+    transform: translateY(-50%);
+  }
+
+  .scene-label[data-placement="right"].is-active .scene-label__card {
+    transform: translateY(-50%) translateX(3px);
+  }
+
+  /* Small screens: only the spacecraft name next to each object */
+  .research-scene[data-layout="compact"] .scene-label__kicker,
+  .research-scene[data-layout="compact"] .scene-label__title {
+    display: none;
+  }
+
+  .research-scene[data-layout="compact"] .scene-label__craft {
+    display: block;
+  }
+
+  .research-scene[data-layout="compact"] .scene-label__card {
+    padding: .4rem .55rem;
+  }
+
+  .research-scene[data-layout="compact"] .scene-label[data-placement="top"] .scene-label__line {
+    height: 16px;
+  }
+
+  .research-scene[data-layout="compact"] .scene-label[data-placement="top"] .scene-label__card {
+    bottom: 21px;
+  }
+
+  @media (max-width: 760px) {
+    .research-scene { height: clamp(360px, 92vw, 520px); }
+  }
+
+  /* --- project windows ------------------------------------------------- */
+  :global(html:has(.research-dialog[open])) {
+    overflow: hidden;
+  }
+
+  .research-dialog {
+    width: min(100% - 2rem, 980px);
+    max-height: min(100dvh - 2rem, 860px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid rgba(114, 183, 255, .2);
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 88% 0%, rgba(65, 141, 209, .14), transparent 40%),
+      #07101d;
+    color: var(--text);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, .6);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .research-dialog::backdrop {
+    background: rgba(3, 6, 12, .7);
+    backdrop-filter: blur(6px);
+  }
+
+  .research-dialog[open] {
+    animation: dialog-in .28s ease-out;
+  }
+
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(12px) scale(.985); }
+  }
+
+  .research-dialog__panel {
+    padding: clamp(1.25rem, 3vw, 2.1rem);
+  }
+
+  .research-dialog__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    padding-bottom: 1.3rem;
+    border-bottom: 1px solid rgba(148, 163, 184, .1);
+  }
+
+  .research-dialog__type {
+    margin: 0 0 .8rem;
+    color: var(--text-dim);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .64rem;
+  }
+
+  .research-dialog__type span {
+    margin-right: .4rem;
+    color: var(--accent);
+  }
+
+  .research-dialog__subtitle {
+    margin: 0 0 .5rem;
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .7rem;
+  }
+
+  .research-dialog h3 {
+    margin: 0;
+    color: #e6eef8;
+    font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+    line-height: 1.2;
+    letter-spacing: -.035em;
+    font-weight: 660;
+  }
+
+  .research-dialog__close {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid rgba(148, 163, 184, .2);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .02);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease;
+  }
+
+  .research-dialog__close:hover {
+    color: var(--accent);
+    border-color: rgba(100, 255, 218, .45);
+  }
+
+  .research-dialog__close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+
+  .research-dialog__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: clamp(1.5rem, 3.5vw, 2.6rem);
+    padding-top: 1.5rem;
+  }
+
+  .research-dialog__description {
+    margin: 0;
+    color: var(--text-soft);
+    font-size: .9rem;
+    line-height: 1.75;
+  }
+
+  .research-dialog__outcome {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-top: 1.1rem;
+    color: var(--text-soft);
+    font-size: .78rem;
+  }
+
+  .research-dialog__outcome i {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(100, 255, 218, .45);
+  }
+
+  .research-dialog__heading {
+    margin: 1.8rem 0 .75rem;
+    color: var(--accent);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .66rem;
+    font-weight: 400;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .research-dialog__resources {
+    display: grid;
+    gap: .55rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .research-dialog__resources a {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: .8rem;
+    padding: .75rem .9rem;
+    border: 1px solid rgba(114, 183, 255, .12);
+    border-radius: 8px;
+    background: rgba(10, 24, 47, .4);
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+  }
+
+  .research-dialog__resources a:hover {
+    transform: translateY(-2px);
+    border-color: rgba(100, 255, 218, .35);
+    background: rgba(100, 255, 218, .04);
+  }
+
+  .resource-icon,
+  .resource-arrow {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .resource-icon { color: var(--accent); }
+  .resource-arrow { width: 15px; height: 15px; color: var(--text-dim); }
+
+  .resource-text strong {
+    display: block;
+    color: #d6e0ec;
+    font-size: .82rem;
+    font-weight: 600;
+  }
+
+  .resource-text span {
+    display: block;
+    margin-top: .15rem;
+    color: var(--text-dim);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .6rem;
+  }
+
+  .research-dialog__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-top: 1.5rem;
+  }
+
+  .research-dialog__tags span {
+    padding: .38rem .52rem;
+    border: 1px solid rgba(114, 183, 255, .1);
+    border-radius: 999px;
+    color: var(--text-dim);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .58rem;
+  }
+
+  .research-dialog__figure {
+    margin: 0;
+  }
+
+  .research-dialog__figure a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid rgba(114, 183, 255, .15);
+    border-radius: 8px;
+    background: rgba(7, 16, 29, .6);
+  }
+
+  .research-dialog__figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform .4s ease;
+  }
+
+  .research-dialog__figure.is-portrait a {
+    background: #fff;
+  }
+
+  .research-dialog__figure.is-portrait img {
+    max-height: 560px;
+    object-fit: contain;
+  }
+
+  .research-dialog__figure a:hover img {
+    transform: scale(1.02);
+  }
+
+  .research-dialog__figure figcaption {
+    margin-top: .55rem;
+    color: var(--text-dim);
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .58rem;
+    text-align: right;
+  }
+
+  @media (max-width: 760px) {
+    .research-dialog__body { grid-template-columns: 1fr; }
+    .research-dialog__figure { order: -1; }
+    .research-dialog__figure.is-portrait img { max-height: 380px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .research-dialog[open] { animation: none; }
+    .research-scene__loading span { animation: none; }
+  }
+</style>

@@ -33,6 +33,16 @@ Every push to `main` triggers `.github/workflows/deploy.yml` and publishes the b
 
 In GitHub repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**.
 
+## Research scene
+
+The Research section opens with an interactive three.js scene (Sun, Earth, SDO, CHIME, GRACE-FO and a survey drone).
+Each spacecraft opens a window with that project's description, figure and resources.
+
+- Project text, tags and resource links live in `src/data/research.ts`; the scene windows and the cards below both read from it.
+  To add a paper, poster or repository link, add an entry to that project's `resources` list.
+- The scene code is in `src/scripts/research-scene/` and loads only when the section scrolls near the viewport.
+- Textures are in `public/research/scene/` (NASA imagery; see `THIRD_PARTY_NOTICES.md`).
+
 ## Design direction
 
 The portfolio will use a dark scientific/space visual identity and an information architecture influenced by Brittany Chiang's v4 portfolio while being rebuilt as a modern Astro implementation.

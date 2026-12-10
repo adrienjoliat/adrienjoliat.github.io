@@ -7,8 +7,9 @@ import Projects from '../components/Projects.astro';
 import Contact from '../components/Contact.astro';
 const title = 'Adrien Joliat | Engineer in Computational Science';
 const description = 'Portfolio of Adrien Joliat — engineer in computational science working across scientific computing, mathematical modeling, scientific machine learning, computer vision, Earth observation, generative AI, and agentic systems.';
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/og-image.png', Astro.site);
+const siteUrl = Astro.site ?? Astro.url;
+const canonicalUrl = new URL(Astro.url.pathname, siteUrl);
+const ogImage = new URL('/og-image.png', siteUrl);
 const ogImageAlt = 'Adrien Joliat — Engineer in Computational Science';
 ---
 
