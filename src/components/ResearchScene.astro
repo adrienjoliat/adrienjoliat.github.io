@@ -141,7 +141,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             </ul>
 
             <div class="research-dialog__tags">
-              {item.tags.map((tag) => <span>{tag}</span>)}
+              {item.tags.map((tag) => <span class="tag">{tag}</span>)}
             </div>
           </div>
 
@@ -339,7 +339,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   .research-summary__craft {
     color: var(--accent);
     font-family: "SFMono-Regular", Consolas, monospace;
-    font-size: .6rem;
+    font-size: .68rem;
     font-weight: 400;
     letter-spacing: .04em;
   }
@@ -896,17 +896,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     flex-wrap: wrap;
     gap: .4rem;
     margin-top: 1.5rem;
-  }
-
-  .research-dialog__tags span {
-    padding: .36rem .66rem;
-    border: 1px solid rgba(114, 183, 255, .22);
-    border-radius: 999px;
-    background: rgba(114, 183, 255, .07);
-    color: #d3deeb;
-    font-family: "SFMono-Regular", Consolas, monospace;
-    font-size: .7rem;
-    line-height: 1.3;
   }
 
   .research-dialog__figure {

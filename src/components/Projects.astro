@@ -198,7 +198,7 @@ const projects: Project[] = [
           )}
 
           <ul class="project-tags" aria-label={`${project.title} technologies`}>
-            {project.tags.map((tag) => <li>{tag}</li>)}
+            {project.tags.map((tag) => <li class="tag">{tag}</li>)}
           </ul>
         </div>
       </article>
@@ -457,17 +457,6 @@ const projects: Project[] = [
     margin: 1.3rem 0 0;
     padding: 0;
     list-style: none;
-  }
-
-  .project-tags li {
-    padding: .36rem .66rem;
-    border: 1px solid rgba(114, 183, 255, .22);
-    border-radius: 999px;
-    background: rgba(114, 183, 255, .07);
-    color: #d3deeb;
-    font-family: "SFMono-Regular", Consolas, monospace;
-    font-size: .7rem;
-    line-height: 1.3;
   }
 
   @media (max-width: 860px) {
