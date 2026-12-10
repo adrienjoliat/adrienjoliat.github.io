@@ -138,10 +138,15 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
           </section>
         )}
 
-        <div class="research-dialog__body">
+        <div class:list={['research-dialog__body', item.paper && 'research-dialog__body--paper']}>
           <div class="research-dialog__copy">
-            <p class="research-dialog__description">{item.description}</p>
-            <div class="research-dialog__outcome"><i aria-hidden="true"></i><span>{item.outcome}</span></div>
+            {/* With an embedded paper, the paper speaks for itself: no summary or figure. */}
+            {!item.paper && (
+              <Fragment>
+                <p class="research-dialog__description">{item.description}</p>
+                <div class="research-dialog__outcome"><i aria-hidden="true"></i><span>{item.outcome}</span></div>
+              </Fragment>
+            )}
 
             <h4 class="research-dialog__heading">Resources</h4>
             <ul class="research-dialog__resources">
@@ -168,6 +173,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             </div>
           </div>
 
+          {!item.paper && (
           <figure class:list={['research-dialog__figure', item.previewHeight && item.previewWidth && item.previewHeight > item.previewWidth && 'is-portrait']}>
             <a href={item.preview} target="_blank" aria-label={`Open full-size image: ${item.previewAlt}`}>
               <img
@@ -181,6 +187,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             </a>
             <figcaption>Click to open full size</figcaption>
           </figure>
+          )}
         </div>
       </div>
     </dialog>
@@ -815,6 +822,20 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     stroke: currentColor;
     stroke-width: 1.7;
     stroke-linecap: round;
+  }
+
+  /* Embedded paper (CHIME): one column, resources side by side under the paper */
+  .research-dialog__body.research-dialog__body--paper {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: .4rem;
+  }
+
+  .research-dialog__body--paper .research-dialog__heading {
+    margin-top: 1.2rem;
+  }
+
+  .research-dialog__body--paper .research-dialog__resources {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
 
   /* Embedded paper (CHIME) */
