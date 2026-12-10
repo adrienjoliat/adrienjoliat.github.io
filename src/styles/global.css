@@ -9,7 +9,7 @@
 }
 .hero-copy { min-width: 0; max-width: 800px; }
 .eyebrow{margin:0 0 1.15rem;color:var(--accent);font-family:"SFMono-Regular",Consolas,monospace;font-size:clamp(.82rem,1.1vw,.95rem);letter-spacing:.045em}h1{margin:0;color:#f5f8fd;font-size:clamp(3.5rem,8.6vw,7.1rem);line-height:.92;letter-spacing:-.06em;font-weight:760}h2{margin:1.05rem 0 0;color:#c4d1e4;font-size:clamp(1.65rem,3.6vw,3.1rem);line-height:1.04;letter-spacing:-.045em;font-weight:680}.hero-lede{max-width:660px;margin:1.75rem 0 0;color:var(--text-soft);font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.72}.hero-actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2rem}.button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.82rem 1.2rem;border-radius:6px;font-family:"SFMono-Regular",Consolas,monospace;font-size:.8rem;transition:transform .2s ease,border-color .2s ease,background .2s ease}.button:hover{transform:translateY(-2px)}.button--primary{border:1px solid rgba(100,255,218,.62);color:var(--accent);background:rgba(100,255,218,.055)}.button--primary:hover{background:rgba(100,255,218,.1)}.button--ghost{border:1px solid rgba(148,163,184,.18);color:#cbd5e1;background:rgba(255,255,255,.025)}.button--ghost:hover{border-color:rgba(148,163,184,.38)}.hero-tags{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:2rem}
-.orbit-stage{position:relative;aspect-ratio:1;width:min(100%,480px);justify-self:end;opacity:.9;filter:drop-shadow(0 0 40px rgba(60,127,190,.12))}.orbit{position:absolute;inset:50% auto auto 50%;border:1px solid rgba(114,183,255,.18);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}.orbit--outer{width:94%;height:48%}.orbit--inner{width:72%;height:72%;border-color:rgba(100,255,218,.10)}
+.orbit-stage{position:relative;aspect-ratio:1;width:min(100%,480px);justify-self:end;filter:drop-shadow(0 0 40px rgba(60,127,190,.12))}.orbit{position:absolute;inset:50% auto auto 50%;border:1px solid rgba(114,183,255,.18);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg)}.orbit--outer{width:94%;height:48%}.orbit--inner{width:72%;height:72%;border-color:rgba(100,255,218,.10)}
 .planet {
   position: absolute;
   width: 46%;
@@ -164,7 +164,6 @@
     right: 0;
     top: 18%;
     width: min(60vw, 400px);
-    opacity: .18;
     z-index: -1;
     pointer-events: none;
   }
