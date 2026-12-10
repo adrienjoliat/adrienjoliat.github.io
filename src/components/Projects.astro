@@ -113,6 +113,7 @@ const projects: Project[] = [
             <div class="project-image">
               {project.media.type === 'video' ? (
                 <video
+                  controls
                   muted
                   loop
                   playsinline
@@ -210,9 +211,7 @@ const projects: Project[] = [
   const videos = document.querySelectorAll<HTMLVideoElement>('[data-project-video]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (reducedMotion) {
-    videos.forEach((video) => (video.controls = true));
-  } else if (videos.length) {
+  if (!reducedMotion && videos.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -223,7 +222,10 @@ const projects: Project[] = [
       },
       { threshold: 0.4 },
     );
-    videos.forEach((video) => observer.observe(video));
+    videos.forEach((video) => {
+      observer.observe(video);
+      video.controls = false;
+    });
   }
 </script>
 

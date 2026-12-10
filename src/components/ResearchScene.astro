@@ -35,7 +35,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
               class="research-summary__title"
               href={`#research-dialog-${item.id}`}
               data-open-project={item.id}
-              aria-haspopup="dialog"
             >
               {item.scene.label}
               <span class="research-summary__craft">{item.scene.craft}</span>
@@ -65,7 +64,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
         </li>
       ))}
     </ul>
-    <p class="research-summary__hint">Select a spacecraft or a project title to open its resources.</p>
+    <p class="research-summary__hint">Select a project title to open its resources.</p>
   </div>
 
   <div class="research-scene" data-research-scene>
@@ -99,7 +98,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 
   {items.map((item) => (
-    <dialog class="research-dialog" id={`research-dialog-${item.id}`} aria-labelledby={`research-dialog-title-${item.id}`}>
+    <div class="research-detail-anchor" id={`research-dialog-${item.id}`}></div>
+    <dialog class="research-dialog" id={`research-modal-${item.id}`} aria-labelledby={`research-dialog-title-${item.id}`}>
       <div class="research-dialog__panel">
         <header class="research-dialog__header">
           <div>
@@ -107,6 +107,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
             <p class="research-dialog__subtitle">{item.subtitle}</p>
             <h3 id={`research-dialog-title-${item.id}`}>{item.title}</h3>
           </div>
+          <a class="research-dialog__back" href="#research">Back to research</a>
           <form method="dialog">
             <button class="research-dialog__close" type="submit" aria-label="Close">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -171,14 +172,15 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   const canvas = sceneElement?.querySelector<HTMLCanvasElement>('canvas');
 
   function openProject(id: ProjectId) {
-    const dialog = document.getElementById(`research-dialog-${id}`) as HTMLDialogElement | null;
+    const dialog = document.getElementById(`research-modal-${id}`) as HTMLDialogElement | null;
     if (!dialog || dialog.open) return;
     dialog.showModal();
   }
 
-  if (root) {
-    // Project buttons: open the window instead of jumping to the card below.
+  if (root && 'HTMLDialogElement' in window && 'showModal' in HTMLDialogElement.prototype) {
+    // Upgrade the in-page links to open modal dialogs.
     root.querySelectorAll<HTMLAnchorElement>('[data-open-project]').forEach((link) => {
+      link.setAttribute('aria-haspopup', 'dialog');
       link.addEventListener('click', (event) => {
         event.preventDefault();
         openProject(link.dataset.openProject as ProjectId);
@@ -191,6 +193,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
         if (event.target === dialog) dialog.close();
       });
     });
+    root.classList.add('has-research-dialogs');
   }
 
   function webglAvailable() {
@@ -684,6 +687,28 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     box-shadow: 0 40px 120px rgba(0, 0, 0, .6);
     overflow: auto;
     overscroll-behavior: contain;
+  }
+
+  .research-dialog__back { display: none; }
+
+  .research-detail-anchor {
+    scroll-margin-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .research-explorer:not(.has-research-dialogs) .research-detail-anchor:target + .research-dialog {
+    display: block;
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin: 1rem 0 0;
+  }
+
+  .research-explorer:not(.has-research-dialogs) .research-dialog form { display: none; }
+  .research-explorer:not(.has-research-dialogs) .research-dialog__back {
+    display: block;
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: .8rem;
   }
 
   .research-dialog::backdrop {
