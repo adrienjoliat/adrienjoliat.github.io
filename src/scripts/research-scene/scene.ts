@@ -31,13 +31,13 @@ interface Layout {
 
 const WIDE: Layout = {
   span: [31, 13],
-  earth: v(-10.4, -0.6, 0),
+  earth: v(-10.4, -0.9, 0),
   earthRadius: 3.3,
   sun: v(12.6, 0.6, -6),
   sunRadius: 4.6,
   sdo: v(3.7, 1.0, 2.0),
   chime: v(-5.6, 2.3, 1.2),
-  graceRadius: 5.1,
+  graceRadius: 4.7,
   drone: v(-8.5, -2.1, 4.1),
   craftScale: 1,
 };
@@ -58,7 +58,7 @@ const COMPACT: Layout = {
 /** Where each label is anchored, relative to its spacecraft (world units, before craftScale). */
 const LABEL_OFFSET: Record<ProjectId, THREE.Vector3> = {
   coronal: v(0, 1.75, 0),
-  chime: v(0.3, 1.35, 0),
+  chime: v(0.6, 0.15, 0),
   thesis: v(0, 0.75, 0),
   hyperbolic: v(0.95, -0.4, 0),
 };
