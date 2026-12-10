@@ -26,7 +26,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 <div class="research-explorer" data-research-explorer>
   <div class="research-summary">
-    <p class="research-summary__eyebrow">Timeline · most recent first</p>
     <ul class="research-summary__list" aria-label="Research projects, most recent first">
       {researchByDate.map((item) => (
         <li class:list={[item.publishedAt && 'is-published']}>
@@ -304,15 +303,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   }
 
   /* --- summary ----------------------------------------------------------- */
-  .research-summary__eyebrow {
-    margin: 0 0 1.1rem;
-    color: var(--accent);
-    font-family: "SFMono-Regular", Consolas, monospace;
-    font-size: .72rem;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-  }
-
   .research-summary__list {
     --gap: 1.35rem;
     display: grid;
